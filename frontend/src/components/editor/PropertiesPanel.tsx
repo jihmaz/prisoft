@@ -301,7 +301,7 @@ function TypographyPropGroup({ styles, updateStyle }: { styles: BlockStyles, upd
 
 export default function PropertiesPanel() {
     const { selectedBlockId, project, updateBlockProps, setSelectedBlockId } = useEditorStore();
-    const [activeTab, setActiveTab] = useState<'settings' | 'style' | 'data' | 'actions'>('settings');
+    const [activeTab, setActiveTab] = useState<'settings' | 'style' | 'data' | 'actions' | 'visibility'>('settings');
 
     const block = selectedBlockId
         ? project?.pages.flatMap(p => p.blocks).find(b => b.id === selectedBlockId)
@@ -316,11 +316,12 @@ export default function PropertiesPanel() {
                 onClose={() => setSelectedBlockId(null)}
             />
 
-            <div style={{ display: 'flex', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid var(--border-color)' }}>
+            <div style={{ display: 'flex', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid var(--border-color)', flexWrap: 'wrap' }}>
                 <TabButton active={activeTab === 'settings'} onClick={() => setActiveTab('settings')} icon={Settings2} label="الإعدادات" />
                 <TabButton active={activeTab === 'style'} onClick={() => setActiveTab('style')} icon={Palette} label="التصميم" />
                 <TabButton active={activeTab === 'data'} onClick={() => setActiveTab('data')} icon={Database} label="البيانات" />
                 <TabButton active={activeTab === 'actions'} onClick={() => setActiveTab('actions')} icon={Sparkles} label="الأحداث" />
+                <TabButton active={activeTab === 'visibility'} onClick={() => setActiveTab('visibility')} icon={Eye} label="الظهور" />
             </div>
 
             <div style={{ padding: '20px', flex: 1 }}>
@@ -328,6 +329,7 @@ export default function PropertiesPanel() {
                 {activeTab === 'style' && <StyleTab block={block} updateBlockProps={updateBlockProps} />}
                 {activeTab === 'data' && <DataTab block={block} />}
                 {activeTab === 'actions' && <ActionsTab block={block} updateBlockProps={updateBlockProps} />}
+                {activeTab === 'visibility' && <VisibilityTab block={block} updateBlockProps={updateBlockProps} />}
             </div>
         </PanelContainer>
     );
@@ -422,8 +424,41 @@ function SettingsTab({ block, updateBlockProps }: { block: Block, updateBlockPro
                     <SectionLabel>محتوى العنوان</SectionLabel>
                     <PropText label="العنوان الرئيسي" value={p('title')} onChange={v => updateBlockProps(block.id, { title: v })} />
                     <PropText label="العنوان الفرعي" value={p('subtitle')} onChange={v => updateBlockProps(block.id, { subtitle: v })} />
-                    <PropSelect label="الحجم" value={p('size')} onChange={v => updateBlockProps(block.id, { size: v })} options={[{ value: 'small', label: 'صغير' }, { value: 'medium', label: 'متوسط' }, { value: 'large', label: 'كبير' }]} />
-                    <PropSelect label="المحاذاة" value={p('align')} onChange={v => updateBlockProps(block.id, { align: v })} options={[{ value: 'right', label: 'يمين' }, { value: 'center', label: 'وسط' }, { value: 'left', label: 'يسار' }]} />
+                    <PropSelect label="المحاذاة" value={p('align', 'center')} onChange={v => updateBlockProps(block.id, { align: v })} options={[{ value: 'right', label: 'يمين' }, { value: 'center', label: 'وسط' }, { value: 'left', label: 'يسار' }]} />
+                    <PropSelect label="الحجم" value={p('size', 'medium')} onChange={v => updateBlockProps(block.id, { size: v })} options={[{ value: 'small', label: 'صغير' }, { value: 'medium', label: 'متوسط' }, { value: 'large', label: 'كبير' }]} />
+                </div>
+            );
+
+        case 'list-details':
+            return (
+                <div>
+                    <SectionLabel>إعدادات التفاصيل</SectionLabel>
+                    <PropSelect label="التخطيط" value={p('layout', 'standard')} onChange={v => updateBlockProps(block.id, { layout: v })} options={[{ value: 'standard', label: 'قياسي' }, { value: 'split', label: 'منقسم' }]} />
+                    <PropToggle label="إظهار الحقول الثانوية" value={pb('showSecondary', true)} onChange={v => updateBlockProps(block.id, { showSecondary: v })} />
+
+                    <SectionLabel>الحقول الرئيسية (Main)</SectionLabel>
+                    <ListFieldsEditor block={block} updateBlockProps={updateBlockProps} fieldKey="mainFields" />
+                    
+                    <SectionLabel>الحقول الثانوية (Secondary)</SectionLabel>
+                    <ListFieldsEditor block={block} updateBlockProps={updateBlockProps} fieldKey="secondaryFields" />
+                </div>
+            );
+
+        case 'stats':
+            return (
+                <div>
+                    <SectionLabel>إعدادات الإحصائيات</SectionLabel>
+                    <PropSelect label="عدد الأعمدة" value={String(pn('columns', 3))} onChange={v => updateBlockProps(block.id, { columns: parseInt(v) })} options={[{ value: '1', label: '1' }, { value: '2', label: '2' }, { value: '3', label: '3' }, { value: '4', label: '4' }]} />
+                    <PropToggle label="إظهار الأيقونات" value={pb('showIcons', true)} onChange={v => updateBlockProps(block.id, { showIcons: v })} />
+                    <PropToggle label="إظهار نسبة التغير" value={pb('showChange', true)} onChange={v => updateBlockProps(block.id, { showChange: v })} />
+                </div>
+            );
+
+        case 'features':
+            return (
+                <div>
+                    <SectionLabel>إعدادات المميزات</SectionLabel>
+                    <PropSelect label="عدد الأعمدة" value={String(pn('columns', 3))} onChange={v => updateBlockProps(block.id, { columns: parseInt(v) })} options={[{ value: '1', label: '1' }, { value: '2', label: '2' }, { value: '3', label: '3' }, { value: '4', label: '4' }]} />
                 </div>
             );
 
@@ -446,6 +481,18 @@ function SettingsTab({ block, updateBlockProps }: { block: Block, updateBlockPro
                     <PropSelect label="النمط" value={p('variant')} onChange={v => updateBlockProps(block.id, { variant: v })} options={[{ value: 'primary', label: 'أساسي' }, { value: 'secondary', label: 'ثانوي' }, { value: 'outline', label: 'حدود' }, { value: 'ghost', label: 'شفاف' }, { value: 'danger', label: 'تنبيه' }]} />
                     <PropSelect label="الحجم" value={p('size')} onChange={v => updateBlockProps(block.id, { size: v })} options={[{ value: 'small', label: 'صغير' }, { value: 'medium', label: 'متوسط' }, { value: 'large', label: 'كبير' }]} />
                     <PropSelect label="العرض" value={p('width')} onChange={v => updateBlockProps(block.id, { width: v })} options={[{ value: 'auto', label: 'تلقائي' }, { value: 'full', label: 'كامل العرض' }]} />
+                </div>
+            );
+
+        case 'sidebar-nav':
+            return (
+                <div>
+                    <SectionLabel>القائمة الجانبية</SectionLabel>
+                    <PropText label="العلامة التجارية" value={p('brand')} onChange={v => updateBlockProps(block.id, { brand: v })} />
+                    <PropToggle label="قابلة للطي" value={pb('collapsible', true)} onChange={v => updateBlockProps(block.id, { collapsible: v })} />
+                    
+                    <SectionLabel>الصفحات المعروضة</SectionLabel>
+                    <SidebarPagesEditor block={block} updateBlockProps={updateBlockProps} />
                 </div>
             );
 
@@ -543,7 +590,7 @@ function DataTab({ block }: { block: Block }) {
                             onChange={(v: string) => setBinding({ tableName: v })}
                             options={[
                                 { value: '', label: '— اختر الجدول —' },
-                                ...tableNames.map(t => ({ value: t, label: t }))
+                                ...(tableNames || []).map(t => ({ value: t, label: t }))
                             ]}
                         />
                     ) : (
@@ -730,6 +777,114 @@ function FormFieldsEditor({ block, updateBlockProps }: any) {
     );
 }
 
+function VisibilityTab({ block, updateBlockProps }: { block: Block, updateBlockProps: (id: string, props: any) => void }) {
+    const visibility = block.visibility || { isEnabled: false, matchAll: true, rules: [] };
+
+    const updateVisibility = (updates: any) => {
+        updateBlockProps(block.id, { visibility: { ...visibility, ...updates } });
+    };
+
+    const addRule = () => {
+        updateVisibility({ rules: [...visibility.rules, { field: 'user.role', operator: 'equals', value: 'admin' }] });
+    };
+
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <SectionLabel style={{ marginTop: 0 }}><Eye size={12} style={{ marginLeft: '6px' }} /> قواعد الظهور (Visibility)</SectionLabel>
+            
+            <div style={{ padding: '16px', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
+                <PropToggle label="تفعيل القواعد" value={visibility.isEnabled} onChange={(v: boolean) => updateVisibility({ isEnabled: v })} />
+                <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)', marginTop: '8px' }}>عند التفعيل، سيتم إخفاء الكتلة إلا إذا انطبقت القواعد أدناه.</p>
+            </div>
+
+            {visibility.isEnabled && (
+                <>
+                    <div style={{ marginBottom: '12px' }}>
+                        <FieldLabel small>منطق الربط</FieldLabel>
+                        <StyledSelect 
+                            value={visibility.matchAll ? 'and' : 'or'} 
+                            onChange={(v: string) => updateVisibility({ matchAll: v === 'and' })}
+                            options={[{ value: 'and', label: 'تحقق جميع القواعد (AND)' }, { value: 'or', label: 'تحقق قاعدة واحدة على الأقل (OR)' }]}
+                        />
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                        {visibility.rules.map((rule, i) => (
+                            <div key={i} style={{ padding: '12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid var(--border-color)', position: 'relative' }}>
+                                <button onClick={() => updateVisibility({ rules: visibility.rules.filter((_, idx) => idx !== i) })} style={{ position: 'absolute', top: '6px', left: '6px', background: 'none', border: 'none', color: 'rgba(255,100,100,0.4)', cursor: 'pointer' }}><TrashIcon size={14}/></button>
+                                
+                                <div style={{ marginBottom: '8px' }}>
+                                    <FieldLabel small>الحقل</FieldLabel>
+                                    <StyledSelect value={rule.field} onChange={(v: string) => {
+                                        const next = [...visibility.rules];
+                                        next[i] = { ...rule, field: v };
+                                        updateVisibility({ rules: next });
+                                    }} options={[{ value: 'user.role', label: 'دور المستخدم' }, { value: 'user.email', label: 'بريد المستخدم' }]} />
+                                </div>
+
+                                <div style={{ marginBottom: '8px' }}>
+                                    <FieldLabel small>العملية</FieldLabel>
+                                    <StyledSelect value={rule.operator} onChange={(v: string) => {
+                                        const next = [...visibility.rules];
+                                        next[i] = { ...rule, operator: v };
+                                        updateVisibility({ rules: next });
+                                    }} options={[{ value: 'equals', label: 'يساوي' }, { value: 'not_equals', label: 'لا يساوي' }, { value: 'contains', label: 'يحتوي على' }]} />
+                                </div>
+
+                                <div>
+                                    <FieldLabel small>القيمة</FieldLabel>
+                                    <StyledInput value={rule.value} onChange={(v: string) => {
+                                        const next = [...visibility.rules];
+                                        next[i] = { ...rule, value: v };
+                                        updateVisibility({ rules: next });
+                                    }} placeholder="admin, guest, ..." />
+                                </div>
+                            </div>
+                        ))}
+
+                        <button onClick={addRule} style={{ padding: '10px', borderRadius: '8px', background: 'rgba(108,92,231,0.05)', border: '1px dashed #6C5CE7', color: '#8B7CF8', cursor: 'pointer', fontSize: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                            <PlusIcon size={14} /> إضافة قاعدة جديدة
+                        </button>
+                    </div>
+                </>
+            )}
+        </div>
+    );
+}
+
+function SidebarPagesEditor({ block, updateBlockProps }: any) {
+    const project = useEditorStore(s => s.project);
+    const pages = project?.pages || [];
+    const currentLinks = (block.props.links as string[]) || [];
+
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {pages.map(pg => {
+                const isSelected = currentLinks.includes(pg.id);
+                return (
+                    <div 
+                        key={pg.id} 
+                        onClick={() => {
+                            const next = isSelected 
+                                ? currentLinks.filter(id => id !== pg.id) 
+                                : [...currentLinks, pg.id];
+                            updateBlockProps(block.id, { links: next });
+                        }}
+                        style={{ 
+                            padding: '10px', background: isSelected ? 'rgba(108,92,231,0.1)' : 'rgba(255,255,255,0.02)', 
+                            borderRadius: '8px', border: `1px solid ${isSelected ? '#6C5CE7' : 'var(--border-color)'}`,
+                            display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer'
+                        }}
+                    >
+                        <span style={{ fontSize: 'var(--fs-md)', color: isSelected ? 'white' : 'rgba(255,255,255,0.5)' }}>{pg.name}</span>
+                        {isSelected ? <Check size={14} color="#6C5CE7" /> : <div style={{ width: '14px' }} />}
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
 function ActionsTab({ block, updateBlockProps }: { block: Block, updateBlockProps: (id: string, props: any) => void }) {
     const project = useEditorStore(s => s.project);
     const pages = project?.pages || [];
@@ -739,39 +894,45 @@ function ActionsTab({ block, updateBlockProps }: { block: Block, updateBlockProp
         updateBlockProps(block.id, { events: { ...events, [trigger]: action } });
     };
 
+    const renderEvent = (label: string, trigger: string) => (
+        <div style={{ padding: '16px', background: 'rgba(108,92,231,0.05)', borderRadius: '12px', border: '1px solid rgba(108,92,231,0.1)', marginBottom: '12px' }}>
+            <FieldLabel>{label}</FieldLabel>
+            <StyledSelect
+                value={events[trigger]?.action || 'none'}
+                onChange={(v: any) => updateEvent(trigger, { action: v })}
+                options={[
+                    { value: 'none', label: 'لا شيء' },
+                    { value: 'navigate', label: 'انتقال لصفحة' },
+                    { value: 'run_workflow', label: 'تشغيل Workflow' },
+                    { value: 'api_call', label: 'طلب خارجي (API)' }
+                ]}
+            />
+
+            {events[trigger]?.action === 'navigate' && (
+                <div style={{ marginTop: '12px' }}>
+                    <FieldLabel small>الصفحة المستهدفة</FieldLabel>
+                    <StyledSelect
+                        value={events[trigger]?.targetId || ''}
+                        onChange={(v: string) => updateEvent(trigger, { ...events[trigger]!, targetId: v })}
+                        options={[
+                            { value: '', label: '— اختر الصفحة —' },
+                            ...pages.map(p => ({ value: p.id, label: p.name }))
+                        ]}
+                    />
+                </div>
+            )}
+        </div>
+    );
+
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             <SectionLabel style={{ marginTop: 0 }}><MousePointer2 size={12} style={{ marginLeft: '6px' }} /> التفاعلات (Interactions)</SectionLabel>
             
-            <div style={{ padding: '16px', background: 'rgba(108,92,231,0.05)', borderRadius: '12px', border: '1px solid rgba(108,92,231,0.1)' }}>
-                <FieldLabel>عند النقر (onClick)</FieldLabel>
-                <StyledSelect
-                    value={events.onClick?.action || 'none'}
-                    onChange={(v: any) => updateEvent('onClick', { action: v })}
-                    options={[
-                        { value: 'none', label: 'لا شيء' },
-                        { value: 'navigate', label: 'انتقال لصفحة' },
-                        { value: 'run_workflow', label: 'تشغيل Workflow' },
-                        { value: 'api_call', label: 'طلب خارجي (API)' }
-                    ]}
-                />
-
-                {events.onClick?.action === 'navigate' && (
-                    <div style={{ marginTop: '12px' }}>
-                        <FieldLabel small>الصفحة المستهدفة</FieldLabel>
-                        <StyledSelect
-                            value={events.onClick?.targetId || ''}
-                            onChange={(v: string) => updateEvent('onClick', { ...events.onClick!, targetId: v })}
-                            options={[
-                                { value: '', label: '— اختر الصفحة —' },
-                                ...pages.map(p => ({ value: p.id, label: p.name }))
-                            ]}
-                        />
-                    </div>
-                )}
-            </div>
+            {renderEvent('عند النقر (onClick)', 'onClick')}
+            {block.type === 'table' && renderEvent('عند اختيار صف (onRowClick)', 'onRowClick')}
+            {block.type === 'form' && renderEvent('بعد الحفظ (onSubmit)', 'onSubmit')}
             
-            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)', lineHeight: 1.5 }}>
+            <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.2)', lineHeight: 1.5, marginTop: '12px' }}>
                 استخدم التفاعلات لربط الكتل ببعضها أو بصفحات أخرى لبناء تجربة مستخدم ديناميكية.
             </p>
         </div>

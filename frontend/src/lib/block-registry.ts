@@ -214,11 +214,11 @@ const allBlocks: BlockRegistryEntry[] = [
         label: 'Features', labelAr: 'المميزات',
         icon: 'LayoutGrid', description: 'Feature cards grid', descriptionAr: 'شبكة بطاقات المميزات',
         defaultProps: { 
-            cols: 3,
+            columns: 3,
             items: [
-                { icon: '⚡', title: 'أداء صاروخي', desc: 'تم تحسين كل جزء من النظام لضمان أعلى سرعة ممكنة.' },
-                { icon: '🔒', title: 'أمان متطور', desc: 'بياناتك مشفرة ومحمية بأحدث معايير الأمن السيبراني.' },
-                { icon: '🌐', title: 'تكامل شامل', desc: 'اربط أدواتك المفضلة بسهولة عبر واجهاتنا البرمجية.' }
+                { icon: '⚡', title: 'أداء صاروخي', description: 'تم تحسين كل جزء من النظام لضمان أعلى سرعة ممكنة.' },
+                { icon: '🔒', title: 'أمان متطور', description: 'بياناتك مشفرة ومحمية بأحدث معايير الأمن السيبراني.' },
+                { icon: '🌐', title: 'تكامل شامل', description: 'اربط أدواتك المفضلة بسهولة عبر واجهاتنا البرمجية.' }
             ]
         },
         defaultStyles: { padding: '60px 24px' },
@@ -235,14 +235,14 @@ const allBlocks: BlockRegistryEntry[] = [
         },
         defaultStyles: { padding: '80px 24px' },
     },
-    {
+    /* {
         type: 'gallery', category: 'content',
         label: 'Gallery', labelAr: 'معرض صور',
         icon: 'Image', description: 'Image gallery grid', descriptionAr: 'شبكة معرض الصور',
         defaultProps: { columns: 3, images: [] },
         defaultStyles: { padding: '24px' },
-    },
-    {
+    }, */
+    /* {
         type: 'faq', category: 'content',
         label: 'FAQ', labelAr: 'الأسئلة الشائعة',
         icon: 'HelpCircle', description: 'Frequently asked questions', descriptionAr: 'قائمة الأسئلة الشائعة',
@@ -254,8 +254,8 @@ const allBlocks: BlockRegistryEntry[] = [
             ] 
         },
         defaultStyles: { padding: '60px 24px', maxWidth: '900px', margin: '0 auto' },
-    },
-    {
+    }, */
+    /* {
         type: 'testimonials', category: 'content',
         label: 'Testimonials', labelAr: 'آراء العملاء',
         icon: 'MessageSquareQuote', description: 'Customer reviews & testimonials', descriptionAr: 'آراء وتقييمات العملاء',
@@ -267,21 +267,21 @@ const allBlocks: BlockRegistryEntry[] = [
             ] 
         },
         defaultStyles: { padding: '80px 24px' },
-    },
-    {
+    }, */
+    /* {
         type: 'timeline', category: 'content',
         label: 'Timeline', labelAr: 'خط زمني',
         icon: 'GitCommit', description: 'Chronological timeline', descriptionAr: 'عرض الأحداث بتسلسل زمني',
         defaultProps: { steps: [{ title: 'الخطوة 1', desc: 'وصف الخطوة' }] },
         defaultStyles: { padding: '24px' },
-    },
-    {
+    }, */
+    /* {
         type: 'contact', category: 'content',
         label: 'Contact', labelAr: 'تواصل معنا',
         icon: 'Mail', description: 'Contact section with form & info', descriptionAr: 'قسم تواصل يحتوي نموذج ومعلومات الاتصال',
         defaultProps: { title: 'تواصل معنا', email: 'info@example.com', phone: '+966 555 1234', address: 'الرياض، المملكة العربية السعودية' },
         defaultStyles: { padding: '40px 24px' },
-    },
+    }, */
 
     // ═══ Basic Elements ═══════════════════════════════════════
     {
@@ -314,78 +314,78 @@ const allBlocks: BlockRegistryEntry[] = [
     },
 
     // ═══ Layout Blocks ════════════════════════════════════════
-    {
+    /* {
         type: 'container', category: 'layout',
         label: 'Container', labelAr: 'حاوية',
         icon: 'Square', description: 'Group blocks together', descriptionAr: 'تجميع الكتل معاً',
         defaultProps: { direction: 'vertical', gap: '20px', align: 'stretch' },
         defaultStyles: { padding: '24px', borderRadius: '16px' },
-    },
-    {
+    }, */
+    /* {
         type: 'split', category: 'layout',
         label: 'Split View', labelAr: 'تقسيم',
         icon: 'PanelLeft', description: '2 or 3 column layout', descriptionAr: 'تخطيط عمودين أو ثلاثة',
         defaultProps: { columns: 2, ratio: '1:1', gap: '24px' },
         defaultStyles: { padding: '24px' },
-    },
-    {
+    }, */
+    /* {
         type: 'tabs', category: 'layout',
         label: 'Tabs', labelAr: 'تبويبات',
         icon: 'PanelTop', description: 'Tabbed content', descriptionAr: 'محتوى مبوب',
         defaultProps: { tabs: [{ id: 'tab1', label: 'التبويب الأول' }] },
         defaultStyles: {},
-    },
-    {
+    }, */
+    /* {
         type: 'modal', category: 'layout',
         label: 'Modal', labelAr: 'نافذة منبثقة',
         icon: 'Maximize2', description: 'Popup modal dialog', descriptionAr: 'نافذة حوار منبثقة',
         defaultProps: { title: 'عنوان النافذة', open: false },
         defaultStyles: { padding: '24px', borderRadius: '16px' },
-    },
+    }, */
 
     // ═══ Auth & Utility ═══════════════════════════════════════
-    {
+    /* {
         type: 'login', category: 'auth',
         label: 'Login', labelAr: 'تسجيل الدخول',
         icon: 'LogIn', description: 'Login form', descriptionAr: 'نموذج تسجيل الدخول',
         defaultProps: { showRemember: true, showForgot: true, showSocial: false },
         defaultStyles: { padding: '40px', maxWidth: '420px', margin: '0 auto' },
-    },
-    {
+    }, */
+    /* {
         type: 'signup', category: 'auth',
         label: 'Sign Up', labelAr: 'إنشاء حساب',
         icon: 'UserPlus', description: 'Signup form', descriptionAr: 'نموذج إنشاء حساب جديد',
         defaultProps: { showTerms: true },
         defaultStyles: { padding: '40px', maxWidth: '420px', margin: '0 auto' },
-    },
-    {
+    }, */
+    /* {
         type: 'forgot-password', category: 'auth',
         label: 'Forgot Password', labelAr: 'نسيت كلمة المرور',
         icon: 'KeyRound', description: 'Password reset', descriptionAr: 'استعادة كلمة المرور',
         defaultProps: {},
         defaultStyles: { padding: '40px', maxWidth: '420px', margin: '0 auto' },
-    },
-    {
+    }, */
+    /* {
         type: 'user-profile', category: 'auth',
         label: 'User Profile', labelAr: 'الملف الشخصي',
         icon: 'UserCog', description: 'User account details', descriptionAr: 'تفاصيل وإعدادات حساب المستخدم',
         defaultProps: { showAvatar: true, fields: ['الاسم', 'البريد'] },
         defaultStyles: { padding: '24px', borderRadius: '16px' },
-    },
-    {
+    }, */
+    /* {
         type: 'error-404', category: 'auth',
         label: '404 Error', labelAr: 'صفحة غير موجودة',
         icon: 'FileX2', description: '404 error page', descriptionAr: 'صفحة خطأ 404',
         defaultProps: { message: 'عذراً، الصفحة التي تبحث عنها غير موجودة.', showHomeLink: true },
         defaultStyles: { padding: '100px 24px', textAlign: 'center' },
-    },
-    {
+    }, */
+    /* {
         type: 'access-denied', category: 'auth',
         label: 'Access Denied', labelAr: 'الوصول مرفوض',
         icon: 'ShieldX', description: 'Unauthorized access', descriptionAr: 'صفحة رفض الوصول',
         defaultProps: { message: 'ليس لديك الصلاحيات الكافية للوصول لهذه الصفحة.' },
         defaultStyles: { padding: '100px 24px', textAlign: 'center' },
-    },
+    }, */
 
     // ═══ Navigation ═══════════════════════════════════════════
     {
@@ -395,13 +395,13 @@ const allBlocks: BlockRegistryEntry[] = [
         defaultProps: { brand: 'شعارك', logoPosition: 'right', bg: 'blur', showLogin: true },
         defaultStyles: { padding: '16px 32px' },
     },
-    {
+    /* {
         type: 'footer', category: 'navigation',
         label: 'Footer', labelAr: 'التذييل',
         icon: 'PanelBottom', description: 'Page footer', descriptionAr: 'تذييل الصفحة',
         defaultProps: { columns: [], copyright: 'جميع الحقوق محفوظة © 2026' },
         defaultStyles: { padding: '60px 24px', backgroundColor: '#0B0D11' },
-    },
+    }, */
     {
         type: 'sidebar-nav', category: 'navigation',
         label: 'Sidebar', labelAr: 'القائمة الجانبية',

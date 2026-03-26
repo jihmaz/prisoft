@@ -220,7 +220,11 @@ function TableBlockRenderer({ block, isEditor, primary, accent, radius }: any) {
     const handleSave = async () => {
         setIsSaving(true);
         const ok = modal?.mode === 'add' ? await insertRow(formValues) : await updateRow(modal?.row?.[pkColumn || 'id'], formValues);
-        if (ok) { toast('تم الحفظ', 'success'); setModal(null); }
+        if (ok) { 
+            toast('تم الحفظ', 'success'); 
+            setModal(null); 
+            if (modal?.mode === 'add') executeAction(block.events?.onSubmit);
+        }
         setIsSaving(false);
     };
 
@@ -235,14 +239,22 @@ function TableBlockRenderer({ block, isEditor, primary, accent, radius }: any) {
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
                     <thead style={{ background: 'rgba(255,255,255,0.02)' }}>
                         <tr>
-                            {displayColumns.map((c: string) => <th key={c} style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.4)', fontSize: '12px', fontWeight: 600 }}>{(block.props.columnLabels as any)?.[c] || c}</th>)}
+                            {displayColumns.map((c: string, idx: number) => <th key={c || idx} style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.4)', fontSize: '12px', fontWeight: 600 }}>{(block.props.columnLabels as any)?.[c] || c}</th>)}
                             {pb('showActions', true) && <th style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.4)', fontSize: '12px' }}>الإجراءات</th>}
                         </tr>
                     </thead>
                     <tbody>
                         {paged.map((row, i) => (
-                            <tr key={i} onClick={() => { setSelectedRowId(String(row[pkColumn || 'id'])); setMasterBlockId(block.id); }} style={{ borderTop: '1px solid rgba(255,255,255,0.03)', background: selectedRowId === String(row[pkColumn || 'id']) ? 'rgba(108,92,231,0.05)' : 'transparent', cursor: 'pointer' }}>
-                                {displayColumns.map((c: string) => <td key={c} style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.8)', fontSize: '14px' }}>{String(row[c] || '')}</td>)}
+                            <tr 
+                                key={row[pkColumn || 'id'] || i} 
+                                onClick={() => { 
+                                    setSelectedRowId(String(row[pkColumn || 'id'])); 
+                                    setMasterBlockId(block.id); 
+                                    executeAction(block.events?.onRowClick, { recordId: row[pkColumn || 'id'] });
+                                }} 
+                                style={{ borderTop: '1px solid rgba(255,255,255,0.03)', background: selectedRowId === String(row[pkColumn || 'id']) ? 'rgba(108,92,231,0.05)' : 'transparent', cursor: 'pointer' }}
+                            >
+                                {displayColumns.map((c: string, idx: number) => <td key={c || idx} style={{ padding: '12px 16px', color: 'rgba(255,255,255,0.8)', fontSize: '14px' }}>{String(row[c] || '')}</td>)}
                                 {pb('showActions', true) && (
                                     <td style={{ padding: '12px 16px' }}>
                                         <div style={{ display: 'flex', gap: '8px' }}>
@@ -255,6 +267,14 @@ function TableBlockRenderer({ block, isEditor, primary, accent, radius }: any) {
                         ))}
                     </tbody>
                 </table>
+                
+                {pb('showPagination', true) && totalPages > 1 && (
+                    <div style={{ padding: '12px 16px', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.01)' }}>
+                        <button disabled={page === 1} onClick={() => setPage(page - 1)} style={{ background: 'none', border: 'none', color: page === 1 ? 'rgba(255,255,255,0.1)' : primary, cursor: page === 1 ? 'default' : 'pointer' }}><ChevronRight size={18}/></button>
+                        <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)' }}>الصفحة {page} من {totalPages}</span>
+                        <button disabled={page === totalPages} onClick={() => setPage(page + 1)} style={{ background: 'none', border: 'none', color: page === totalPages ? 'rgba(255,255,255,0.1)' : primary, cursor: page === totalPages ? 'default' : 'pointer' }}><ChevronLeft size={18}/></button>
+                    </div>
+                )}
             </div>
         </section>
     );
@@ -283,8 +303,8 @@ function FormBlockRenderer({ block, isEditor, primary, radius, textColor }: any)
         <section style={{ width: '100%' }}>
             {pb('showTitle', true) && <h3 style={{ fontSize: '20px', fontWeight: 700, color: textColor, marginBottom: '20px' }}>{p('title', 'نموذج')}</h3>}
             <div style={{ display: 'grid', gridTemplateColumns: `repeat(${pn('gridCols', 1)}, 1fr)`, gap: '16px' }}>
-                {fields.map((f: any) => (
-                    <div key={f.key} style={{ gridColumn: `span ${f.colSpan || 1}` }}>
+                {fields.map((f: any, idx: number) => (
+                    <div key={f.key || `field-${idx}`} style={{ gridColumn: `span ${f.colSpan || 1}` }}>
                         <label style={{ display: 'block', fontSize: '14px', color: 'rgba(255,255,255,0.5)', marginBottom: '6px' }}>{f.label}</label>
                         <input value={formValues[f.key] || ''} onChange={e => setFormValues({...formValues, [f.key]: e.target.value})} style={{ width: '100%', padding: '10px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: radius, color: 'white', outline: 'none' }} />
                     </div>
@@ -336,7 +356,7 @@ export function LiveBlock({ block, theme, isEditor = false }: { block: Block; th
         case 'stats': {
             const stats = (block.props.items as any[]) || [];
             return (
-                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${pn('cols', 3)}, 1fr)`, gap: '20px', width: '100%' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${pn('columns', 3)}, 1fr)`, gap: '20px', width: '100%' }}>
                     {stats.map((s, i) => (
                         <div key={i} style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: radius, textAlign: 'center' }}>
                             <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', marginBottom: '8px' }}>{s.label}</div>
@@ -351,12 +371,12 @@ export function LiveBlock({ block, theme, isEditor = false }: { block: Block; th
         case 'features': {
             const features = (block.props.items as any[]) || [];
             return (
-                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${pn('cols', 3)}, 1fr)`, gap: '24px', width: '100%' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: `repeat(${pn('columns', 3)}, 1fr)`, gap: '24px', width: '100%' }}>
                     {features.map((f, i) => (
                         <div key={i} style={{ padding: '24px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: radius, textAlign: 'center' }}>
                             <div style={{ fontSize: '32px', marginBottom: '16px' }}>{f.icon}</div>
                             <h4 style={{ fontSize: '18px', fontWeight: 700, color: 'white', marginBottom: '10px' }}>{f.title}</h4>
-                            <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.6 }}>{f.desc}</p>
+                            <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.5)', lineHeight: 1.6 }}>{f.description || f.desc}</p>
                         </div>
                     ))}
                 </div>
@@ -414,16 +434,21 @@ function SidebarNavLive({ block, primary, bgColor, textColor, radius, isEditor }
     const [collapsed, setCollapsed] = useState(false);
     const pages = project?.pages || [];
     const brand = (block.props.brand as string) || 'تطبيقنا';
-    const links = pages.filter(pg => !(block.props.hiddenPages as string[])?.includes(pg.id));
+    const isCollapsible = block.props.collapsible !== false;
+    
+    const links = (block.props.links as string[]) || [];
+    const visiblePages = links.length > 0 
+        ? pages.filter(pg => links.includes(pg.id))
+        : pages; // Fallback to all if none selected
 
     return (
         <div style={{ width: collapsed ? '80px' : '260px', height: '100%', background: bgColor, borderLeft: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', transition: 'width 0.3s' }}>
             <div style={{ padding: '24px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 {!collapsed && <span style={{ fontWeight: 700, color: textColor }}>{brand}</span>}
-                <button onClick={() => setCollapsed(!collapsed)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.3)', cursor: 'pointer' }}>{collapsed ? '▶' : '◀'}</button>
+                {isCollapsible && <button onClick={() => setCollapsed(!collapsed)} style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.3)', cursor: 'pointer' }}>{collapsed ? '▶' : '◀'}</button>}
             </div>
             <div style={{ flex: 1, padding: '16px' }}>
-                {links.map(pg => (
+                {visiblePages.map(pg => (
                     <div key={pg.id} onClick={() => setCurrentPage(pg.id)} style={{ padding: '12px', borderRadius: radius, background: currentPageId === pg.id ? primary + '20' : 'transparent', color: currentPageId === pg.id ? primary : 'rgba(255,255,255,0.5)', cursor: 'pointer', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <span>📄</span>
                         {!collapsed && <span>{pg.name}</span>}
@@ -439,20 +464,60 @@ function ListBlockRenderer({ block, isEditor }: { block: Block; isEditor: boolea
     const { selectedRowId, setSelectedRowId, setMasterBlockId } = React.useContext(BlockContext);
     const { executeAction } = useBlockEvents(block, isEditor);
     
+    const [search, setSearch] = useState('');
+    const p = (key: string, fallback: string = '') => (block.props[key] as string) || fallback;
+    const pb = (key: string, fallback = false) => block.props[key] === undefined ? fallback : (block.props[key] as boolean);
     const pa = (key: string, fallback: any[] = []) => (block.props[key] as any[]) ?? fallback;
-    const mainFields = pa('mainFields');
     
+    const mainFields = pa('mainFields');
+    const layout = p('listLayout', 'grid'); // list or grid
+    const cardLayout = p('cardLayout', 'vertical'); // horizontal or vertical
+
+    const filtered = data.filter(row => !search || mainFields.some((f: any) => String(row[f.binding || f.key] || '').toLowerCase().includes(search.toLowerCase())));
+
     return (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px', width: '100%' }}>
-            {data.map((item, i) => (
-                <div key={i} onClick={() => { setSelectedRowId(String(item[pkColumn || 'id'])); setMasterBlockId(block.id); }} style={{ padding: '20px', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', cursor: 'pointer' }}>
-                    {mainFields.map((f: any) => (
-                        <div key={f.key} style={{ marginBottom: '8px' }}>
-                            {f.type === 'heading' ? <h4 style={{ margin: 0, color: 'white' }}>{String(item[f.binding || f.key] || '')}</h4> : <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.5)' }}>{String(item[f.binding || f.key] || '')}</div>}
+        <div style={{ width: '100%' }}>
+            {pb('showSearch', true) && (
+                <input 
+                    value={search} 
+                    onChange={e => setSearch(e.target.value)} 
+                    placeholder={p('searchPlaceholder', 'بحث...')} 
+                    style={{ width: '100%', maxWidth: '300px', padding: '10px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: 'white', outline: 'none', marginBottom: '20px' }} 
+                />
+            )}
+            
+            <div style={{ 
+                display: 'grid', 
+                gridTemplateColumns: layout === 'grid' ? 'repeat(auto-fill, minmax(280px, 1fr))' : '1fr', 
+                gap: '16px', 
+                width: '100%' 
+            }}>
+                {filtered.map((item, i) => (
+                    <div 
+                        key={i} 
+                        onClick={() => { setSelectedRowId(String(item[pkColumn || 'id'])); setMasterBlockId(block.id); }} 
+                        style={{ 
+                            padding: '20px', 
+                            background: 'rgba(255,255,255,0.02)', 
+                            border: '1px solid rgba(255,255,255,0.05)', 
+                            borderRadius: '12px', 
+                            cursor: 'pointer',
+                            display: 'flex',
+                            flexDirection: cardLayout === 'horizontal' ? 'row' : 'column',
+                            gap: '16px',
+                            alignItems: cardLayout === 'horizontal' ? 'center' : 'stretch'
+                        }}
+                    >
+                        <div style={{ flex: 1 }}>
+                            {mainFields.map((f: any, idx: number) => (
+                                <div key={f.key || `field-${idx}`} style={{ marginBottom: '8px' }}>
+                                    {f.type === 'heading' ? <h4 style={{ margin: 0, color: 'white' }}>{String(item[f.binding || f.key] || '')}</h4> : <div style={{ fontSize: '14px', color: 'rgba(255,255,255,0.5)' }}>{String(item[f.binding || f.key] || '')}</div>}
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
-            ))}
+                    </div>
+                ))}
+            </div>
         </div>
     );
 }
@@ -463,7 +528,7 @@ function ListDetailsBlockRenderer({ block, isEditor }: { block: Block; isEditor:
     const primary = useEditorStore(s => s.project?.theme?.primaryColor) || '#6C5CE7';
 
     const pa = (key: string, fallback: any[] = []) => (block.props[key] as any[]) ?? fallback;
-    const recId = (block.props.masterBlockId && masterBlockId === block.props.masterBlockId) ? selectedRowId : (selectedRowId || currentRecordId);
+    const recId = (block.dataBinding?.masterBlockId && masterBlockId === block.dataBinding.masterBlockId) ? selectedRowId : (selectedRowId || currentRecordId);
 
     const { data, loading, pkColumn } = useBlockData(block, { recordId: recId || undefined });
     const item = data.find(r => String(r[pkColumn || 'id']) === String(recId)) || data[0] || (isEditor ? { title: 'سجل تجريبي', description: 'بيانات افتراضية للمحرر' } : null);
@@ -477,8 +542,8 @@ function ListDetailsBlockRenderer({ block, isEditor }: { block: Block; isEditor:
         <div style={{ width: '100%' }}>
             <div style={{ display: 'flex', gap: '32px', marginBottom: '40px', alignItems: 'center', background: 'rgba(255,255,255,0.02)', padding: '32px', borderRadius: '24px' }}>
                 <div style={{ flex: 1 }}>
-                    {mainFields.map((f: any) => (
-                        <div key={f.key} style={{ marginBottom: '12px' }}>
+                    {mainFields.map((f: any, idx: number) => (
+                        <div key={f.key || `main-${idx}`} style={{ marginBottom: '12px' }}>
                             {f.type === 'heading' ? <h1 style={{ fontSize: '32px', margin: 0, color: 'white' }}>{String(item[f.binding || f.key] || '')}</h1> : <p style={{ color: 'rgba(255,255,255,0.5)', margin: 0 }}>{String(item[f.binding || f.key] || '')}</p>}
                         </div>
                     ))}
@@ -487,8 +552,8 @@ function ListDetailsBlockRenderer({ block, isEditor }: { block: Block; isEditor:
             
             {secondaryFields.length > 0 && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '20px' }}>
-                    {secondaryFields.map((f: any) => (
-                        <div key={f.key} style={{ padding: '16px', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                    {secondaryFields.map((f: any, idx: number) => (
+                        <div key={f.key || `sec-${idx}`} style={{ padding: '16px', background: 'rgba(255,255,255,0.02)', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                             <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.3)', marginBottom: '4px' }}>{f.label}</div>
                             <div style={{ color: 'white' }}>{String(item[f.binding || f.key] || '---')}</div>
                         </div>
